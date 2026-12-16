@@ -1,4 +1,8 @@
-#include <bits/stdc++.h>
+#include <iostream>
+#include <algorithm>
+#include <cstring>
+#include <climits>
+#include <vector>
 using namespace std;
 
 using ll = long long;
@@ -8,20 +12,31 @@ using vi = vector<int>;
 #define all(x) begin(x), end(x)
 #define rall(x) rbegin(x), rend(x)
 
-void solve() {
-    int a,b;
-    cin >> a >> b;
-    int steps = 0;
-    while (a != b){
-        if (a > b){
-            a -= b;
-        } else if (a < b){
-            b -= a;
-        }
-        steps++;
-    }
-    cout << steps;
 
+
+vector<vector<int>> dp(501,vector<int>(501,-1));
+int solve(int a,int b) {
+    if (a == b){
+        return 0;
+    }
+    if (min(a,b) == 1){
+        return max(a,b)-1;
+    }
+    if (max(a,b) == min(a,b)*2){
+        return 1;
+    }
+    if (dp[a][b] != -1){
+        return dp[a][b];
+    }
+    //verticle cuts
+    int minCuts = INT_MAX;
+    for (int i = 1; i<=b/2; i++){
+        minCuts = min(minCuts,1+solve(a,b-i)+solve(a,i));
+    }
+    for (int i = 1; i<=a/2; i++){
+        minCuts = min(minCuts,1+solve(a-i,b)+solve(i,b));
+    }
+    return dp[a][b] = minCuts;
 }
 
 int main() {
@@ -32,7 +47,9 @@ int main() {
     // cin >> test_cases;
 
     while (test_cases--) {
-        solve();
+        int a,b;
+        cin >> a >> b;
+        cout << solve(a,b);
     }
 
     return 0;

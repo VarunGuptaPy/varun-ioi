@@ -7,15 +7,22 @@ using vi = vector<int>;
 
 #define all(x) begin(x), end(x)
 #define rall(x) rbegin(x), rend(x)
+vector<vector<ll>> dp(5001,vector<ll>(5001,-1));
+ll getMaxScore(vector<int>& arr, int start, int end) {
+    if (start > end) return 0;
+    if (start == end) return arr[start];
+    if (dp[start][end] != -1) return dp[start][end];
+    ll firstRemoval = arr[start] + min(
+        getMaxScore(arr, start+2, end),
+        getMaxScore(arr, start+1, end-1)
+    );
 
-int getMaxScore(int n, vector<int>& arr, int start, int end, int sum){
-    if (start > end){
-        return sum;
-    }
-    int firstRemoval = getMaxScore(n,arr,start+1,end-1,sum+arr[start]);
-    int secondRemoval = getMaxScore(n,arr,start+1,end-1,sum+arr[end]);
-    return max(firstRemoval,secondRemoval);
-    
+    ll secondRemoval = arr[end] + min(
+        getMaxScore(arr, start+1, end-1),
+        getMaxScore(arr, start, end-2)
+    );
+
+    return dp[start][end] = max(firstRemoval, secondRemoval);
 }
 
 void solve() {
@@ -25,8 +32,7 @@ void solve() {
     for (int i = 0; i<n; i++){
         cin >> arr[i];
     }
-    int maxScore = getMaxScore(n,arr,0,n-1,0);
-    cout << maxScore;
+    cout << getMaxScore(arr, 0, n-1);
 }
 
 int main() {

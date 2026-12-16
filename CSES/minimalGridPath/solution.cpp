@@ -1,56 +1,64 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-using ll = long long;
-using pii = pair<int, int>;
-using vi = vector<int>;
-
-#define all(x) begin(x), end(x)
-#define rall(x) rbegin(x), rend(x)
-
-
-void solve() {
-    int n;
-    cin >> n;
-    vector<string> grid;
-    for (int i = 0; i<n; i++){
-        string row;
-        cin >> row;
-        grid.push_back(row);
-    }
-    vector<vector<ll>> dp(n+1, vector<ll>(n+1, LLONG_MAX));
-
-    dp[n][n-1] = 0;
-    for (int i = n-1; i>=0; i--){
-        for (int j = n-1; j>=0; j--){
-            char character = grid[i][j];
-            int charInt = character - 'A'+1;
-            dp[i][j] = charInt + min(dp[i+1][j],dp[i][j+1]);
-        }
-    }
-    int i = 0;
-    int j = 0;
-    string path = "";
-    while (i < n && j < n){
-        path.push_back(grid[i][j]);
-        if (dp[i+1][j] <= dp[i][j+1]){
-            i++;
-        } else {
-            j++;
-        }
-    }
-    cout << path;
-}
-
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int test_cases = 1;
-    // cin >> test_cases;
 
-    while (test_cases--) {
-        solve();
+    int n;
+    cin >> n;
+
+    vector<string> grid(n);
+
+    for (auto &s : grid)
+        cin >> s;
+
+    vector<vector<bool>> visited(
+        n, vector<bool>(n, false)
+    );
+
+    vector<pair<int,int>> frontier;
+    frontier.push_back({0, 0});
+
+    string ans = string(1, grid[0][0]);
+
+    for (int step = 0; step < 2*n-2; step++) {
+
+        char smallest = 'Z';
+        vector<pair<int,int>> candidates;
+
+        for (auto [x, y] : frontier) {
+
+            // Move right
+            if (x+1 < n && !visited[y][x+1]) {
+                visited[y][x+1] = true;
+
+                candidates.push_back({x+1, y});
+
+                smallest = min(smallest, grid[y][x+1]);
+            }
+
+            // Move down
+            if (y+1 < n && !visited[y+1][x]) {
+                visited[y+1][x] = true;
+
+                candidates.push_back({x, y+1});
+
+                smallest = min(smallest, grid[y+1][x]);
+            }
+        }
+
+        frontier.clear();
+
+        // Keep only the smallest characters
+        for (auto [x, y] : candidates) {
+            if (grid[y][x] == smallest) {
+                frontier.push_back({x, y});
+            }
+        }
+
+        ans += smallest;
     }
 
-    return 0;
+    cout << ans << '\n';
 }
